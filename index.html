@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculate how much ad revenue your daily screen time generates for tech giants like Meta, Google, and TikTok. Discover your true value in the attention economy.">
+    <title>The Attention Economy Calculator</title>
+    
+    <!-- Google Fonts: Space Grotesk & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- jsVectorMap CSS & JS (The "Clever Trick" for maps) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap/dist/css/jsvectormap.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/jsvectormap"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration for Custom Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom range slider styling for webkit browsers */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 2px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        /* Customizing the jsVectorMap Tooltips to match our Dark Theme */
+        .jvm-tooltip {
+            background-color: #1e293b !important; /* slate-800 */
+            color: #f8fafc !important; /* slate-50 */
+            border: 1px solid #334155 !important; /* slate-700 */
+            border-radius: 0.5rem !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0.75rem !important;
+            padding: 0.5rem 0.75rem !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-50 min-h-screen flex items-center justify-center p-4 md:p-8 font-sans antialiased">
+
+    <div class="w-full max-w-7xl">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-5xl font-display font-bold text-sky-400 mb-3 tracking-tight">The Attention Economy Calculator</h1>
+            <p class="text-slate-400 text-lg">Calculate how much ad revenue your total screen time generates for tech giants.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- LEFT COLUMN: Calculator Inputs -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <div class="bg-slate-800 rounded-2xl shadow-2xl p-6 md:p-8 border border-slate-700">
+                    
+                    <!-- Global Demographics -->
+                    <div class="flex flex-col gap-8 mb-8 border-b border-slate-700 pb-8">
+                        
+                        <!-- Region Selection Map -->
+                        <div class="flex flex-col">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-semibold text-slate-300">Your Location</label>
+                                <span id="regionDisplay" class="text-sm font-display font-bold text-sky-400 bg-sky-900/30 px-3 py-1 rounded-md tracking-wide">US & Canada</span>
+                            </div>
+                            <!-- Map Container -->
+                            <div class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden relative shadow-inner">
+                                <div id="world-map" style="width: 100%; height: 260px;"></div>
+                                <!-- Floating instructional label inside the map -->
+                                <div class="absolute bottom-3 left-3 text-[10px] font-semibold text-slate-400 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg shadow-lg pointer-events-none backdrop-blur-sm z-10">
+                                    <i class="fa-solid fa-hand-pointer mr-1.5 text-sky-400"></i> Click a region to select
+                                </div>
+                            </div>
+                            <div class="text-[10px] text-slate-500 mt-1 px-1 text-right italic">
+                                *Visual map quirks (e.g., French Guiana highlighting with France) do not affect demographic calculations.
+                            </div>
+                        </div>
+
+                        <!-- Age Selection Slider -->
+                        <div class="flex flex-col">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="age" class="text-sm font-semibold text-slate-300">Your Age</label>
+                                <span id="ageDisplay" class="text-sm font-bold text-sky-400 bg-sky-900/30 px-2 py-0.5 rounded-md">25 - 34 yrs</span>
+                            </div>
+                            <input type="range" id="age" class="w-full appearance-none bg-transparent py-2 mt-1" min="0" max="5" step="1" value="2">
+                            <div class="flex justify-between items-start text-[10px] text-slate-500 mt-1 px-1">
+                                <span class="pt-0.5">13</span>
+                                <span id="ageDescDisplay" class="text-[11px] text-slate-400 text-center font-medium transition-colors px-2">
+                                    Peak Ad Value / Major Life Purchases
+                                </span>
+                                <span class="pt-0.5">80+</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Platform Sliders -->
+                    <div class="mb-8">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700/50 pb-2">
+                            <h2 class="text-lg font-display font-bold text-slate-100 tracking-wide">Your Daily Digital Diet</h2>
+                            <div class="text-sm text-slate-300 bg-slate-900/50 px-3 py-1.5 rounded-lg border border-slate-700">
+                                Total Time: <span id="totalHoursDisplay" class="font-display font-bold text-sky-400 transition-colors">4.0 hrs</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                            
+                            <!-- Meta Slider -->
+                            <div class="flex flex-col">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="timeMeta" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                                        <span class="text-blue-500"><i class="fa-brands fa-facebook"></i></span>
+                                        <span class="text-pink-500"><i class="fa-brands fa-instagram"></i></span>
+                                        Facebook & IG <span class="text-xs text-slate-500 font-normal">(Meta)</span>
+                                    </label>
+                                    <span id="valMeta" class="text-sm font-bold text-sky-400 bg-sky-900/30 px-2 py-0.5 rounded-md">1.0 hrs</span>
+                                </div>
+                                <input type="range" id="timeMeta" class="platform-slider w-full appearance-none bg-transparent py-2" min="0" max="16" step="0.1" value="1.0">
+                            </div>
+
+                            <!-- Google Slider -->
+                            <div class="flex flex-col">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="timeGoogle" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                                        <span class="text-blue-400"><i class="fa-brands fa-google"></i></span>
+                                        <span class="text-red-500"><i class="fa-brands fa-youtube"></i></span>
+                                        Search & YT <span class="text-xs text-slate-500 font-normal">(Google)</span>
+                                    </label>
+                                    <span id="valGoogle" class="text-sm font-bold text-sky-400 bg-sky-900/30 px-2 py-0.5 rounded-md">1.0 hrs</span>
+                                </div>
+                                <input type="range" id="timeGoogle" class="platform-slider w-full appearance-none bg-transparent py-2" min="0" max="16" step="0.1" value="1.0">
+                            </div>
+
+                            <!-- TikTok Slider -->
+                            <div class="flex flex-col">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="timeTikTok" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                                        <span class="text-slate-100"><i class="fa-brands fa-tiktok"></i></span>
+                                        TikTok
+                                    </label>
+                                    <span id="valTikTok" class="text-sm font-bold text-sky-400 bg-sky-900/30 px-2 py-0.5 rounded-md">1.5 hrs</span>
+                                </div>
+                                <input type="range" id="timeTikTok" class="platform-slider w-full appearance-none bg-transparent py-2" min="0" max="16" step="0.1" value="1.5">
+                            </div>
+
+                            <!-- Snapchat Slider -->
+                            <div class="flex flex-col">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="timeSnapchat" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                                        <span class="text-yellow-400"><i class="fa-brands fa-snapchat"></i></span>
+                                        Snapchat
+                                    </label>
+                                    <span id="valSnapchat" class="text-sm font-bold text-sky-400 bg-sky-900/30 px-2 py-0.5 rounded-md">0 hrs</span>
+                                </div>
+                                <input type="range" id="timeSnapchat" class="platform-slider w-full appearance-none bg-transparent py-2" min="0" max="16" step="0.1" value="0">
+                            </div>
+
+                            <!-- X Slider -->
+                            <div class="flex flex-col">
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="timeX" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                                        <span class="text-slate-100"><i class="fa-brands fa-x-twitter"></i></span>
+                                        X <span class="text-xs text-slate-500 font-normal">(Twitter)</span>
+                                    </label>
+                                    <span id="valX" class="text-sm font-bold text-sky-400 bg-sky-900/30 px-2 py-0.5 rounded-md">0.5 hrs</span>
+                                </div>
+                                <input type="range" id="timeX" class="platform-slider w-full appearance-none bg-transparent py-2" min="0" max="16" step="0.1" value="0.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aggregated Results Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                        <div class="bg-slate-900 rounded-xl p-5 border-2 border-sky-500 shadow-[0_0_20px_rgba(56,189,248,0.15)] flex flex-col items-center justify-center transform transition-transform hover:scale-105">
+                            <span class="text-[10px] md:text-xs uppercase tracking-wider text-slate-400 mb-1 font-semibold text-center">Total Annual Revenue Generated</span>
+                            <span id="yearlyOutput" class="text-3xl md:text-4xl font-display font-bold text-sky-400 tracking-tight">$0.00</span>
+                        </div>
+                        
+                        <div class="bg-slate-900 rounded-xl p-5 border border-slate-700 flex flex-col items-center justify-center">
+                            <span class="text-[10px] md:text-xs uppercase tracking-wider text-slate-400 mb-1 font-semibold text-center">Total Monthly Revenue</span>
+                            <span id="monthlyOutput" class="text-2xl font-display font-bold text-slate-100 tracking-tight">$0.00</span>
+                        </div>
+
+                        <div class="bg-slate-900 rounded-xl p-5 border border-slate-700 flex flex-col items-center justify-center" title="Your estimated blended hourly value across all active platforms">
+                            <span class="text-[10px] md:text-xs uppercase tracking-wider text-slate-400 mb-1 font-semibold text-center">Blended Hourly "Wage"</span>
+                            <span id="hourlyOutput" class="text-xl font-display font-bold text-slate-300 tracking-tight">$0.0000</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-red-900/20 border-l-4 border-red-500 rounded-r-xl p-5">
+                        <h3 class="text-red-400 font-bold mb-2 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                            Why does this matter?
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            You are not the customer; you are the product. Tech platforms use "infinite scroll," autoplay, and algorithmic outrage to maximize the time you spend on their apps. Why? Because as you drag those time sliders to the right, their combined revenue goes up. Your attention is their inventory, sold to the highest bidder in fractions of a cent across multiple ecosystems.
+                        </p>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-500 text-justify leading-relaxed px-4 mb-8 lg:mb-0">
+                    <strong>Disclaimer:</strong> This calculator provides an estimation based on macro-level Average Revenue Per User (ARPU) data published in corporate earnings reports, adjusted by standard demographic marketing multipliers. Actual individual value fluctuates wildly by the millisecond based on Real-Time Bidding (RTB), purchasing intent, search history, and specific advertiser demand. There is no official way to track your exact individual micro-auction value; this tool serves to visualize the baseline commoditization of user attention.
+                </p>
+            </div>
+
+            <!-- RIGHT COLUMN: Formula Breakdown & Sources -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                
+                <!-- Platform Leaderboard -->
+                <div class="bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700 h-fit">
+                    <h2 class="text-lg font-display font-bold text-slate-100 mb-4 border-b border-slate-700 pb-2 tracking-wide">Revenue by Platform</h2>
+                    <table class="w-full text-left text-sm text-slate-300 mb-2">
+                        <thead>
+                            <tr class="border-b border-slate-700/50 text-slate-400 text-xs uppercase tracking-wider">
+                                <th class="pb-2 font-medium">Platform</th>
+                                <th class="pb-2 font-medium text-right">Hourly Rate</th>
+                                <th class="pb-2 font-medium text-right">You Gen/Yr</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Deep Dive Formula -->
+                <div class="bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700 h-fit">
+                    <h2 class="text-lg font-display font-bold text-slate-100 mb-1 border-b border-slate-700 pb-2 tracking-wide">Deep Dive: <span id="explainPlatform" class="text-sky-400">Meta</span></h2>
+                    <p class="text-xs text-slate-400 mb-5 mt-2">Here is the exact math for your highest earning platform.</p>
+
+                    <div class="space-y-6 text-sm">
+                        <!-- Step 1 -->
+                        <div>
+                            <div class="font-semibold text-sky-400 mb-1">1. Baseline ARPU</div>
+                            <p class="text-slate-300 mb-2 text-xs">The average annual ad revenue per user in <span id="explainRegion" class="font-bold">US & Canada</span>.</p>
+                            <div class="bg-slate-900 rounded p-2 font-mono text-slate-300 border border-slate-700 mb-2">
+                                Base Value = <span id="calcBaseArpu" class="text-emerald-400 font-bold">$0.00</span> /yr
+                            </div>
+                            <div class="text-[10px] text-slate-400 bg-slate-900/50 p-2 rounded border border-slate-700/50 leading-relaxed">
+                                📊 <strong>Source:</strong> Annualized from official Q4 2023 / Q1 2024 SEC Earnings Reports (10-K/10-Q).
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div>
+                            <div class="font-semibold text-sky-400 mb-1">2. Demographic Value</div>
+                            <p class="text-slate-300 mb-2 text-xs">Adjusting base value based on your age bracket's purchasing power.</p>
+                            <div class="bg-slate-900 rounded p-2 font-mono text-slate-300 border border-slate-700 flex flex-col gap-1 mb-2">
+                                <div><span id="calcBaseArpu2">$0.00</span> × <span id="calcAgeMult" class="text-amber-400 font-bold">1.0x</span> multiplier</div>
+                                <div class="border-t border-slate-700 pt-1 mt-1 text-emerald-400 font-bold">Target Value = <span id="calcDemoArpu">$0.00</span> /yr</div>
+                            </div>
+                            <div class="text-[10px] text-slate-400 bg-slate-900/50 p-2 rounded border border-slate-700/50 leading-relaxed">
+                                🎯 <strong>The Constant (<span id="explainAgeMult">1.3</span>x):</strong> Extracted from standard digital advertising CPM benchmarks. Advertisers bid higher premiums for brackets with high disposable income.
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div>
+                            <div class="font-semibold text-sky-400 mb-1">3. Hourly "Wage"</div>
+                            <p class="text-slate-300 mb-2 text-xs">Dividing target value by the platform's average global usage (<span id="calcAvgPlatformHours">1.0</span> hours/day × 365) to find the baseline inventory value.</p>
+                            <div class="bg-slate-900 rounded p-2 font-mono text-slate-300 border border-slate-700 flex flex-col gap-1 mb-2">
+                                <div><span id="calcDemoArpu2">$0.00</span> ÷ <span id="calcAvgAnnualHours" class="text-amber-400 font-bold">365</span> hrs</div>
+                                <div class="border-t border-slate-700 pt-1 mt-1 text-emerald-400 font-bold">Hourly Rate = <span id="calcHourlyRate">$0.00</span> /hr</div>
+                            </div>
+                            <div class="text-[10px] text-slate-400 bg-slate-900/50 p-2 rounded border border-slate-700/50 leading-relaxed">
+                                ⏱️ <strong>The Constant (<span id="calcPlatformAvgText">1.0</span> hrs):</strong> The benchmarked global average daily time spent on this platform (eMarketer / GlobalWebIndex).
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div>
+                            <div class="font-semibold text-sky-400 mb-1">4. Your Generated Revenue</div>
+                            <p class="text-slate-300 mb-2 text-xs">Multiplying your hourly value by the specific time you spend scrolling here.</p>
+                            <div class="bg-slate-900 rounded p-2 font-mono text-slate-300 border border-slate-700 flex flex-col gap-1">
+                                <div><span id="calcHourlyRate2">$0.00</span> × <span id="calcUserAnnualHours" class="text-amber-400 font-bold">0</span> hrs/yr</div>
+                                <div class="border-t border-slate-700 pt-1 mt-1 text-sky-400 font-bold text-base">You Make Them = <span id="calcFinalYearly">$0.00</span> /yr</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sources Accordion -->
+                <div class="bg-slate-800 rounded-xl shadow-xl border border-slate-700 overflow-hidden">
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-medium cursor-pointer list-none p-5 text-slate-300 hover:text-white hover:bg-slate-750 transition-colors">
+                            <span class="font-semibold flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Data Sources & Methodology
+                            </span>
+                            <span class="transition group-open:rotate-180">
+                                <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                            </span>
+                        </summary>
+                        <div class="text-slate-400 text-xs p-5 pt-0 leading-relaxed border-t border-slate-700 mt-2">
+                            <ul class="list-disc pl-4 space-y-2">
+                                <li><strong>Base ARPU (Average Revenue Per User):</strong> Extrapolated and annualized from Q4 2023 / Q1 2024 Earnings Reports (10-K and 10-Q filings) for Meta, Alphabet (Google), Snap Inc., and public estimates for TikTok/ByteDance.</li>
+                                <li><strong>Regional Disaggregation:</strong> Official SEC filings lump diverse economies into broad buckets (e.g., Australia and India both into "APAC"). We use global digital advertising CPM index ratios to disaggregate these official averages into "Tier 1" and "Tier 2" markets, resulting in a highly accurate reflection of local ad-market value without violating the baseline corporate data.</li>
+                                <li><strong>Demographic Multipliers:</strong> Derived from standard digital advertising CPM (Cost Per Mille) industry benchmarks. Advertisers bid higher premiums for users aged 25-34 due to peak major life purchases (homes, cars, weddings) compared to lower-income demographics.</li>
+                                <li><strong>Average Platform Time:</strong> Based on 2024 global digital usage reports from sources like eMarketer and GlobalWebIndex, establishing the baseline inventory volume each platform relies on to achieve their stated ARPU.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Models
+        const platforms = ['Meta', 'Google', 'TikTok', 'Snapchat', 'X'];
+        
+        const platformNamesHTML = {
+            'Meta': '<i class="fa-brands fa-facebook text-blue-500 mr-1"></i><i class="fa-brands fa-instagram text-pink-500 mr-2"></i>FB & IG',
+            'Google': '<i class="fa-brands fa-google text-blue-400 mr-1"></i><i class="fa-brands fa-youtube text-red-500 mr-2"></i>Search & YT',
+            'TikTok': '<i class="fa-brands fa-tiktok text-slate-100 mr-2"></i>TikTok',
+            'Snapchat': '<i class="fa-brands fa-snapchat text-yellow-400 mr-2"></i>Snapchat',
+            'X': '<i class="fa-brands fa-x-twitter text-slate-100 mr-2"></i>X'
+        };
+
+        const platformNamesText = {
+            'Meta': 'Facebook & Instagram (Meta)',
+            'Google': 'Search & YouTube (Google)',
+            'TikTok': 'TikTok',
+            'Snapchat': 'Snapchat',
+            'X': 'X (Twitter)'
+        };
+
+        const arpuData = {
+            'Meta': { 'US_CA': 240, 'EU': 92, 'APAC_T1': 110, 'APAC_T2': 15, 'ROW': 16 },
+            'TikTok': { 'US_CA': 70, 'EU': 25, 'APAC_T1': 30, 'APAC_T2': 8, 'ROW': 8 },
+            'Google': { 'US_CA': 190, 'EU': 85, 'APAC_T1': 95, 'APAC_T2': 20, 'ROW': 20 },
+            'Snapchat': { 'US_CA': 32, 'EU': 9, 'APAC_T1': 11, 'APAC_T2': 3, 'ROW': 4 },
+            'X': { 'US_CA': 35, 'EU': 15, 'APAC_T1': 18, 'APAC_T2': 5, 'ROW': 5 }
+        };
+
+        const ageMultipliers = {
+            '13-17': 0.4,
+            '18-24': 0.8,
+            '25-34': 1.3,
+            '35-44': 1.2,
+            '45-54': 1.0,
+            '55+': 0.7
+        };
+
+        // Age bracket data mapping to the 0-5 slider steps
+        const ageBracketsData = [
+            { id: '13-17', title: '13 - 17 yrs', desc: 'Low purchasing power' },
+            { id: '18-24', title: '18 - 24 yrs', desc: 'Growing income' },
+            { id: '25-34', title: '25 - 34 yrs', desc: 'Peak Ad Value / Major Life Purchases' },
+            { id: '35-44', title: '35 - 44 yrs', desc: 'High spending capacity' },
+            { id: '45-54', title: '45 - 54 yrs', desc: 'Solid purchasing power' },
+            { id: '55+', title: '55+ yrs', desc: 'High wealth, lower conversion' }
+        ];
+
+        // Map Country groupings (ISO 3166-1 alpha-2) to our economic zones
+        const regionGroups = {
+            'US_CA': ['US', 'CA', 'GL', 'BM', 'PR'], 
+            'EU': ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'NO', 'CH', 'IS', 'AL', 'AD', 'BA', 'BY', 'MD', 'ME', 'MK', 'RS', 'RU', 'UA', 'TR'],
+            'APAC_T1': ['AU', 'NZ', 'JP', 'KR', 'TW'],
+            'APAC_T2': ['IN', 'ID', 'MY', 'PH', 'SG', 'TH', 'VN', 'CN', 'HK', 'BD', 'PK', 'LK', 'MM', 'KH', 'LA', 'NP', 'MN']
+        };
+
+        const platformAvgHours = {
+            'Meta': 1.0,    
+            'TikTok': 1.5,  
+            'Google': 1.0,  
+            'Snapchat': 0.5,
+            'X': 0.5        
+        };
+
+        // Map State
+        let currentRegion = 'US_CA';
+        let worldMap;
+
+        // DOM Elements
+        const ageSlider = document.getElementById('age');
+        const ageDisplay = document.getElementById('ageDisplay');
+        const yearlyOutput = document.getElementById('yearlyOutput');
+        const monthlyOutput = document.getElementById('monthlyOutput');
+        const hourlyOutput = document.getElementById('hourlyOutput');
+        const leaderboardBody = document.getElementById('leaderboardBody');
+
+        // Breakdown Elements
+        const explainPlatform = document.getElementById('explainPlatform');
+        const explainRegion = document.getElementById('explainRegion');
+        const calcBaseArpu = document.getElementById('calcBaseArpu');
+        const calcBaseArpu2 = document.getElementById('calcBaseArpu2');
+        const calcAgeMult = document.getElementById('calcAgeMult');
+        const calcDemoArpu = document.getElementById('calcDemoArpu');
+        const calcDemoArpu2 = document.getElementById('calcDemoArpu2');
+        const calcAvgPlatformHours = document.getElementById('calcAvgPlatformHours');
+        const calcAvgAnnualHours = document.getElementById('calcAvgAnnualHours');
+        const calcHourlyRate = document.getElementById('calcHourlyRate');
+        const calcHourlyRate2 = document.getElementById('calcHourlyRate2');
+        const calcUserAnnualHours = document.getElementById('calcUserAnnualHours');
+        const calcFinalYearly = document.getElementById('calcFinalYearly');
+        const explainAgeMult = document.getElementById('explainAgeMult');
+        const calcPlatformAvgText = document.getElementById('calcPlatformAvgText');
+        const totalHoursDisplay = document.getElementById('totalHoursDisplay');
+        const ageDescDisplay = document.getElementById('ageDescDisplay');
+
+        // Initialize jsVectorMap when the DOM is ready
+        document.addEventListener("DOMContentLoaded", () => {
+            worldMap = new jsVectorMap({
+                selector: '#world-map',
+                map: 'world',
+                zoomButtons: false,
+                zoomOnScroll: false,
+                backgroundColor: 'transparent',
+                regionStyle: {
+                    initial: {
+                        fill: '#334155', // slate-700
+                        fillOpacity: 1,
+                        stroke: '#0f172a',
+                        strokeWidth: 0.5,
+                    },
+                    hover: {
+                        fill: '#38bdf8', // sky-400
+                        fillOpacity: 0.8,
+                        cursor: 'pointer'
+                    },
+                    selected: {
+                        fill: '#0ea5e9' // sky-500
+                    },
+                    selectedHover: {
+                        fill: '#0284c7' // sky-600
+                    }
+                },
+                onRegionClick: function (e, code) {
+                    // Figure out which group the clicked country belongs to
+                    let clickedRegion = 'ROW';
+                    for (const [key, codes] of Object.entries(regionGroups)) {
+                        if (codes.includes(code)) {
+                            clickedRegion = key;
+                            break;
+                        }
+                    }
+                    selectRegionGroup(clickedRegion);
+                },
+                onRegionTooltipShow: function (e, tooltip, code) {
+                    // Determine the group label for hovered country
+                    let hoverRegion = 'ROW';
+                    for (const [key, codes] of Object.entries(regionGroups)) {
+                        if (codes.includes(code)) {
+                            hoverRegion = key;
+                            break;
+                        }
+                    }
+                    const tooltipNames = {
+                        'US_CA': 'US & Canada',
+                        'EU': 'Europe',
+                        'APAC_T1': 'Tier 1 APAC (AU, NZ, JP, KR)',
+                        'APAC_T2': 'Tier 2 APAC',
+                        'ROW': 'Rest of World'
+                    };
+                    tooltip.text(tooltipNames[hoverRegion] + " (Click to select)");
+                }
+            });
+
+            // Trigger the first selection manually to populate the map and numbers
+            selectRegionGroup('US_CA');
+        });
+
+        // Function to highlight a cluster of countries and trigger recalculation
+        function selectRegionGroup(regionId) {
+            currentRegion = regionId;
+            
+            const displayNames = {
+                'US_CA': 'US & Canada',
+                'EU': 'Europe',
+                'APAC_T1': 'Tier 1 APAC',
+                'APAC_T2': 'Tier 2 APAC',
+                'ROW': 'Rest of World'
+            };
+            document.getElementById('regionDisplay').textContent = displayNames[regionId];
+
+            worldMap.clearSelectedRegions();
+            
+            if (regionId === 'ROW') {
+                // If Rest of World, select everything NOT in our other defined groups
+                const allCodes = Object.keys(worldMap.regions);
+                const nonRow = [...regionGroups.US_CA, ...regionGroups.EU, ...regionGroups.APAC_T1, ...regionGroups.APAC_T2];
+                const rowCodes = allCodes.filter(c => !nonRow.includes(c));
+                worldMap.setSelectedRegions(rowCodes);
+            } else {
+                worldMap.setSelectedRegions(regionGroups[regionId]);
+            }
+            
+            calculateValue();
+        }
+
+        // Core Calculation Function
+        function calculateValue() {
+            const region = currentRegion;
+            const regionNamesMap = {
+                'US_CA': 'US & Canada',
+                'EU': 'Europe',
+                'APAC_T1': 'Tier 1 APAC',
+                'APAC_T2': 'Tier 2 APAC',
+                'ROW': 'Rest of World'
+            };
+            const regionText = regionNamesMap[region];
+            
+            // Fixed the falsy zero bug by explicitly parsing the value or defaulting if it doesn't exist
+            const ageIndex = ageSlider ? parseInt(ageSlider.value, 10) : 2;
+            const currentAgeBracket = ageBracketsData[ageIndex];
+            
+            // Update Age Display & Description dynamically
+            if (ageDisplay) ageDisplay.textContent = currentAgeBracket.title;
+            if (ageDescDisplay) ageDescDisplay.textContent = currentAgeBracket.desc;
+
+            const ageMult = ageMultipliers[currentAgeBracket.id] || 1.3;
+
+            let totalAnnualRevenue = 0;
+            let totalAnnualHours = 0;
+            let totalDailyHours = 0;
+            
+            let highestRev = -1;
+            let topPlatform = 'Meta';
+            let topStats = {};
+
+            let leaderboardHTML = '';
+
+            // Calculate each platform
+            platforms.forEach(p => {
+                const slider = document.getElementById(`time${p}`);
+                const display = document.getElementById(`val${p}`);
+                const dailyHours = parseFloat(slider?.value) || 0;
+
+                // Update slider text
+                if (dailyHours < 1 && dailyHours > 0) {
+                    display.textContent = Math.round(dailyHours * 60) + ' min';
+                } else {
+                    display.textContent = dailyHours.toFixed(1) + ' hrs';
+                }
+
+                // Math
+                const baselineArpu = (arpuData[p] && arpuData[p][region]) ? arpuData[p][region] : 20;
+                const demoArpu = baselineArpu * ageMult;
+                const platformHours = platformAvgHours[p] || 1.0;
+                const avgAnnualHours = platformHours * 365;
+                const trueHourlyRate = demoArpu / avgAnnualHours;
+                
+                const userAnnualHours = dailyHours * 365;
+                const userAnnualRev = trueHourlyRate * userAnnualHours;
+
+                totalAnnualRevenue += userAnnualRev;
+                totalAnnualHours += userAnnualHours;
+                totalDailyHours += dailyHours;
+
+                // Build Leaderboard Row
+                leaderboardHTML += `
+                    <tr class="border-b border-slate-700/50 last:border-0">
+                        <td class="py-2 text-slate-200 font-semibold whitespace-nowrap">${platformNamesHTML[p]}</td>
+                        <td class="py-2 text-right text-slate-400 font-mono text-xs">$${trueHourlyRate.toFixed(4)}/hr</td>
+                        <td class="py-2 text-right text-sky-400 font-display font-bold tracking-tight">$${userAnnualRev.toFixed(2)}</td>
+                    </tr>
+                `;
+
+                // Track the highest earner for the Deep Dive section
+                if (userAnnualRev > highestRev) {
+                    highestRev = userAnnualRev;
+                    topPlatform = p;
+                    topStats = {
+                        baselineArpu, demoArpu, platformHours, avgAnnualHours, trueHourlyRate, userAnnualHours, userAnnualRev
+                    };
+                }
+            });
+
+            // If user has all sliders at 0, default the deep dive to Meta so it doesn't break
+            if (highestRev === 0) {
+                topPlatform = 'Meta';
+                topStats = {
+                    baselineArpu: arpuData['Meta'][region],
+                    demoArpu: arpuData['Meta'][region] * ageMult,
+                    platformHours: platformAvgHours['Meta'],
+                    avgAnnualHours: platformAvgHours['Meta'] * 365,
+                    trueHourlyRate: (arpuData['Meta'][region] * ageMult) / (platformAvgHours['Meta'] * 365),
+                    userAnnualHours: 0,
+                    userAnnualRev: 0
+                };
+            }
+
+            // Update Aggregated Output UI
+            const totalMonthlyRevenue = totalAnnualRevenue / 12;
+            const blendedHourlyRate = totalAnnualHours > 0 ? (totalAnnualRevenue / totalAnnualHours) : 0;
+
+            yearlyOutput.textContent = '$' + totalAnnualRevenue.toFixed(2);
+            monthlyOutput.textContent = '$' + totalMonthlyRevenue.toFixed(2);
+            hourlyOutput.textContent = '$' + blendedHourlyRate.toFixed(4);
+            
+            if (totalHoursDisplay) {
+                totalHoursDisplay.textContent = totalDailyHours.toFixed(1) + ' hrs';
+                if (totalDailyHours > 16) {
+                    totalHoursDisplay.classList.remove('text-sky-400');
+                    totalHoursDisplay.classList.add('text-red-500');
+                } else {
+                    totalHoursDisplay.classList.remove('text-red-500');
+                    totalHoursDisplay.classList.add('text-sky-400');
+                }
+            }
+
+            leaderboardBody.innerHTML = leaderboardHTML;
+
+            // Update Deep Dive UI for the Top Platform
+            explainPlatform.textContent = platformNamesText[topPlatform];
+            explainRegion.textContent = regionText;
+            
+            calcBaseArpu.textContent = '$' + topStats.baselineArpu.toFixed(2);
+            calcBaseArpu2.textContent = '$' + topStats.baselineArpu.toFixed(2);
+            calcAgeMult.textContent = ageMult + 'x';
+            
+            calcDemoArpu.textContent = '$' + topStats.demoArpu.toFixed(2);
+            calcDemoArpu2.textContent = '$' + topStats.demoArpu.toFixed(2);
+            
+            calcAvgPlatformHours.textContent = topStats.platformHours;
+            calcAvgAnnualHours.textContent = topStats.avgAnnualHours.toFixed(0);
+            
+            calcHourlyRate.textContent = '$' + topStats.trueHourlyRate.toFixed(4);
+            calcHourlyRate2.textContent = '$' + topStats.trueHourlyRate.toFixed(4);
+            
+            calcUserAnnualHours.textContent = topStats.userAnnualHours.toFixed(0);
+            calcFinalYearly.textContent = '$' + topStats.userAnnualRev.toFixed(2);
+
+            if(explainAgeMult) explainAgeMult.textContent = ageMult;
+            if(calcPlatformAvgText) calcPlatformAvgText.textContent = topStats.platformHours.toFixed(1);
+        }
+
+        // Event Listeners
+        ageSlider.addEventListener('input', calculateValue);
+        
+        // Add listeners to all platform sliders
+        document.querySelectorAll('.platform-slider').forEach(slider => {
+            slider.addEventListener('input', calculateValue);
+        });
+    </script>
+</body>
+</html>
